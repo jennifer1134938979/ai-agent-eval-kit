@@ -98,18 +98,14 @@ flowchart LR
 
 ---
 
-## 30 秒本地跑起精简示例（无需 Docker · 关闭遥测）
+## 示例配置说明
 
-> 公开仓库 `examples/` 内置 **3 条精简公开示例 Case** 和 **3 词示例红线规则**，方便任何人零门槛在本地跑通整套回归流程；具体行业词库与完整业务评测集按私有配置放在 `business/<domain>/` 维护。
+> 公开仓库 `examples/` 目录提供脱敏后的最小示例结构，展示评测集、红线规则与对比话术的拆分方式；完整运行脚本、行业词库与业务评测集维护在本地私有仓库（支持按需现场演示）。
 
-```bash
-# 1. 配置任意兼容 OpenAI 格式的大模型密钥（支持免费模型）并关闭遥测
-export EVAL_LLM_API_KEY="your_api_key_here"
-export EVAL_DISABLE_TELEMETRY=1
-
-# 2. 使用本地评测调度器加载 examples/mini_config.yaml，每条 Case 跑 3 遍自动产出评测报告
-./run_eval.sh --config examples/mini_config.yaml --repeat 3
-```
+- `examples/mini_3_cases.csv`：3 条示例 Case（包含用户输入与期望核对要点）
+- `examples/mini_guardrails.js`：3 条示例确定性红线规则（不依赖大模型，零成本先拦硬错误）
+- `examples/prompts/demo_v1.txt` / `demo_v2.txt`：改动前后的两版对比话术
+- `examples/mini_config.yaml`：将 Case 表、规则与两版话术串起来的评测配置示例
 
 ## 目录结构
 
