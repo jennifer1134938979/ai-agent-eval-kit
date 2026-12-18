@@ -1,0 +1,42 @@
+# 精简公开演示配置（3 条玩具样例，完整行业黄金集与细粒度词库按业务私有配置维护）
+description: "ai-agent-eval-kit — Mini Demo (3 Toy Cases · Hybrid Evaluator)"
+
+prompts:
+  - id: file://prompts/demo_v1.txt
+    label: "v1 Baseline (Demo)"
+  - id: file://prompts/demo_v2.txt
+    label: "v2 Guardrailed (Demo)"
+
+providers:
+  - id: openai:chat:glm-5.3-flash
+    label: "OpenAI-Compatible LLM (Env Key)"
+    config:
+      apiBaseUrl: https://open.bigmodel.cn/api/paas/v4
+      apiKeyEnvar: EVAL_LLM_API_KEY
+      temperature: 0.1
+      max_tokens: 4096
+      showThinking: false
+      passthrough:
+        reasoning_effort: low
+
+defaultTest:
+  options:
+    provider:
+      id: openai:chat:glm-5.3-flash
+      config:
+        apiBaseUrl: https://open.bigmodel.cn/api/paas/v4
+        apiKeyEnvar: EVAL_LLM_API_KEY
+        temperature: 0
+        max_tokens: 4096
+        showThinking: false
+        passthrough:
+          reasoning_effort: low
+  assert:
+    - type: javascript
+      metric: "L1_Rule_Guardrail"
+      value: file://mini_guardrails.js
+    - type: llm-rubric
+      metric: "L2_LLM_Judge"
+      value: "{{rubric}}"
+
+tests: file://mini_3_cases.csv
