@@ -60,7 +60,7 @@
   .cta { display: inline-block; background: var(--blue); color: #ffffff; font-size: var(--text-sm); font-weight: 700; padding: 9px 18px; border-radius: 8px; }
   .cta:hover { background: var(--blue-hover); text-decoration: none; }
 
-  section { margin-bottom: 34px; }
+  section { margin-bottom: 34px; scroll-margin-top: 68px; }
   h2 { font-size: var(--text-heading); font-weight: 800; margin-bottom: 12px; }
   .section-lead { color: var(--ink-soft); max-width: 68ch; margin-bottom: 14px; }
 
@@ -138,6 +138,13 @@
 
   footer { max-width: 1040px; margin: 0 auto; padding: 18px 20px 36px; border-top: 1px solid var(--border); font-size: var(--text-sm); color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
+  .arch-table { width: 100%; border-collapse: collapse; }
+  .arch-table th { background: #f8fafc; font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .arch-table td { padding: 11px 12px; border-bottom: 1px solid #edf2f7; vertical-align: top; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
+  .arch-table tr:last-child td { border-bottom: none; }
+  .arch-table td strong { color: var(--ink); }
+  .arch-table .ev-num { color: var(--green); font-weight: 700; }
+
   @media (max-width: 820px) {
     .scores-row { grid-template-columns: 1fr; }
     .score-box { border-right: none; border-bottom: 1px solid var(--border); }
@@ -158,6 +165,12 @@
     .case-table tr:last-child { border-bottom: none; }
     .case-table td { padding: 4px 0; border-bottom: none; }
     .case-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
+    .arch-table thead { display: none; }
+    .arch-table, .arch-table tbody, .arch-table tr, .arch-table td { display: block; width: 100%; }
+    .arch-table tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .arch-table tr:last-child { border-bottom: none; }
+    .arch-table td { padding: 4px 0; border-bottom: none; }
+    .arch-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-top: 6px; margin-bottom: 2px; }
   }
 </style>
 </head>
@@ -168,6 +181,7 @@
       <nav class="nav" aria-label="页面导航">
         <a href="#scoreboard">评测结果</a>
         <a href="#walkthrough">流程演示</a>
+        <a href="#architecture">架构决策</a>
         <a href="#details">技术明细（可展开）</a>
       </nav>
     </div>
@@ -186,7 +200,7 @@
       <div class="board-shell">
         <div class="board-head">
           <div class="board-title">AI 客服自动化评测结果（真实运行明细）</div>
-          <div class="board-meta">跑测日期：2026-12-18 · 每条 Case 跑 3 遍 · 运行出错 0</div>
+          <div class="board-meta">每条 Case 跑 3 遍 · 运行出错 0</div>
         </div>
 
         <div class="scores-row">
@@ -279,6 +293,57 @@
       </div>
     </section>
 
+    <section id="architecture">
+      <h2>AI 客服双参考架构与全链路评测门禁（4 个关键决策经实跑验证）</h2>
+      <div class="media-frame">
+        <img src="./assets/product_architecture.png" alt="AI 客服双参考架构与全链路评测门禁全景图" />
+        <div class="media-caption">图例说明：实线框和红虚线框来自过往项目经验（拆分为架构 A 多渠道客服 / 架构 B 售前混合检索，已去除品牌、平台、工具名与真实字段数据）；实线为已上线骨架，红虚线为规划中模块；绿色实线徽章为本仓库模拟环境实测（可复现），灰色虚线徽章为建议补齐门禁（未实测、不带数字）。下方表格为 ①～④ 的详细证据、代价与边界。</div>
+      </div>
+      <div class="board-shell">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th style="width:19%">遇到的问题</th>
+              <th style="width:20%">决策</th>
+              <th style="width:23%">评测证据</th>
+              <th style="width:18%">代价</th>
+              <th style="width:20%">什么情况不适用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="遇到的问题">短问答和长售后流程混在一个库里，检索容易漏掉流程步骤</td>
+              <td data-label="决策"><strong>① FAQ 和长流程分成两个库</strong>，分别检索</td>
+              <td data-label="评测证据">前 2 条资料里翻到对的那条，<span class="ev-num">66.7% → 100%</span>（仅 3 条 Case，作方向参考）</td>
+              <td data-label="代价">多维护一个库，多一套路由规则</td>
+              <td data-label="什么情况不适用">资料很少、全部放进上下文就能装下时</td>
+            </tr>
+            <tr>
+              <td data-label="遇到的问题">用户报他人单号或套话，只靠提示词拦不住跨账号查单</td>
+              <td data-label="决策"><strong>② 订单归属交给查单系统核验</strong>，不只写在提示词里</td>
+              <td data-label="评测证据">只靠提示词 60% → 系统核验 <span class="ev-num">100%</span>（100% 为系统强制拦截结果）</td>
+              <td data-label="代价">查单系统要能识别当前登录用户</td>
+              <td data-label="什么情况不适用">公开查询、不涉及账号归属和隐私的数据</td>
+            </tr>
+            <tr>
+              <td data-label="遇到的问题">大促活动价、赠品和限购变动快，写进静态文档会报过期日常价</td>
+              <td data-label="决策"><strong>③ 大促价格查实时表</strong>，不和静态介绍混放</td>
+              <td data-label="评测证据">固定价格表 22% → 接实时表 <span class="ev-num">67%</span></td>
+              <td data-label="代价">要接价格服务，实时表要及时更新</td>
+              <td data-label="什么情况不适用">长期不变的固定价格和常规商品说明</td>
+            </tr>
+            <tr>
+              <td data-label="遇到的问题">主模型偶尔复述违禁词，或被隐晦说法带偏</td>
+              <td data-label="决策"><strong>④ 回答发出前加一道独立合规复检</strong>，复检出故障就拦住不发</td>
+              <td data-label="评测证据">大促场景 <span class="ev-num">67% → 89%</span>；21 条草稿违规全拦住（36/36），正常回复误改 2/27（不给复检器预检线索时；给线索后 0/27）</td>
+              <td data-label="代价">每次回答 Token 约翻倍（<strong>706 → 1418</strong>），耗时多约 <strong>2.7 秒</strong>（<strong>4.1 → 6.8 秒</strong>）</td>
+              <td data-label="什么情况不适用">极低延迟闲聊或低风险内部问答；且拦不住反问句、词表外同义词，仍需评测兜底</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="details">
       <h2>技术明细（给需要深挖细节的读者，点击展开）</h2>
       <p class="section-lead">下面收起了完整的分组对照表、本地评测看板抽题导入实拍、独立审核专项与边界说明；每个专业名词首次出现都附有白话解释。</p>
@@ -286,7 +351,7 @@
       <details class="tech-fold">
         <summary>一、完整分组对比与逐项拆解（消融：逐项去掉，看每一项各贡献多少）</summary>
         <div class="fold-body">
-          <p><strong>实验公平性原则</strong>：对比不同版本时，每次只改一个变量做消融对照，并给同一道题跑 3 遍观察稳定性。下方数字均来自 2026-12-18 智谱免费模型 <code>glm-5.3-flash</code>（<code>reasoning_effort=low</code>）在模拟环境里的真实实跑，全量运行出错为 0。</p>
+          <p><strong>实验公平性原则</strong>：对比不同版本时，每次只改一个变量做消融对照，并给同一道题跑 3 遍观察稳定性。下方数字均来自智谱免费模型 <code>glm-5.3-flash</code>（<code>reasoning_effort=low</code>）在模拟环境里的真实实跑，全量运行出错为 0。</p>
 
           <h3>1. 单轮客服三组公平对照（20 题 × 每题 3 遍 = 每组 60 次）</h3>
           <div class="table-scroll">
@@ -382,7 +447,7 @@
           <h3>3. 本地评测看板抽样导入展示（辅图）</h3>
           <div class="media-frame">
             <img src="./assets/eval_board_detail.png" alt="本地评测看板抽样导入展示（4 条抽样 Case）" />
-            <div class="media-caption">说明：从 12-18 真实运行结果中抽 4 条真实 Case，导入评测看板界面展示；总分见上方评测结果。</div>
+            <div class="media-caption">说明：从真实运行结果中抽 4 条真实 Case，导入评测看板界面展示；总分见上方评测结果。</div>
           </div>
         </div>
       </details>
